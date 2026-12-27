@@ -1,0 +1,34 @@
+# Local settings and Python
+.env
+.env.*
+.vscode/
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Keep project assets and local review data out of the repository
+/Assets/
+/Packages/
+/ProjectSettings/
+/Library/
+/Temp/
+/UserSettings/
+/work/
+/outputs/
+*.unitypackage
+*.unity
+*.prefab
+*.fbx
+*.vrca
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.json
+*.csv
+!skills/vrc-native-face-tracking/references/mapping-template.csv
+*.html
+!skills/vrc-native-face-tracking/assets/review.html

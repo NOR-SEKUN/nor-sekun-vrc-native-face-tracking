@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>面捕 · 人工检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f2;color:#222b37;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1140px,94vw);margin:22px auto 42px}
+header,.row,nav,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{border-top:3px solid #283343;padding:18px 0 8px}
+small,.muted,footer{color:#586575;font-size:13px}small{font-weight:650;letter-spacing:.04em}h1,h2,p,ol{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.03em;line-height:1.28;margin:5px 0 8px}
+h2{font-size:18px;margin-bottom:7px}button,textarea,select{font:inherit;color:inherit;border:1px solid #cbd0d5;border-radius:8px;background:white}
+button,select{padding:8px 13px;cursor:pointer}button:hover{background:#f2e5e6}button[aria-pressed=true],.primary{color:white;background:#28394c;border-color:#28394c}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #c26930;outline-offset:3px}nav{border-top:1px solid #d9d9d7;margin-top:10px;padding:16px 0}
+nav button{font-size:14px;padding:6px 12px}#issue{color:#793e25;background:#fff1df;border-left:4px solid #bc6d35;padding:12px 15px;margin:6px 0 10px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}.panel{padding:20px;background:white;border:1px solid #dedfdf;border-radius:13px;min-width:0}
+#stage{background:#e2e6e9;position:relative;overflow:hidden;border-radius:9px;isolation:isolate}#stage img{display:block;width:100%;height:auto}#stage #before{position:absolute;inset:0;height:100%;object-fit:contain;clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#divider{position:absolute;top:0;left:var(--pos);bottom:0;border-left:2px solid white;filter:drop-shadow(0 0 2px #333)}
+#range{width:100%;accent-color:#953e59;cursor:ew-resize;margin:14px 0 2px}#labels{font-size:13px;overflow-wrap:anywhere}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+textarea{width:100%;padding:10px;resize:vertical;min-height:80px}label{font-weight:600;display:block;margin:13px 0 5px}
+#evidence,#prompt,li,summary,td,footer,select,p{overflow-wrap:anywhere}#evidence{background:#f3f5f6;border-radius:8px;padding:12px;margin-top:10px}
+section+section{border-top:1px solid #e3e4e6;margin-top:16px;padding-top:15px}ul{margin:5px 0;padding-left:20px}li{margin:4px 0}select{width:100%;white-space:normal}summary{cursor:pointer;font-weight:600}#notice{min-height:1.7em;color:#7f3d2a}
+#progress{font-variant-numeric:tabular-nums;font-weight:600;color:#814058}.primary:hover{background:#3a5069}footer{margin-top:16px}#weights{max-height:180px;overflow:auto}
+[hidden]{display:none!important}@media(max-width:810px){.layout{grid-template-columns:1fr}.panel{padding:15px}#stage{max-width:480px;margin:auto}header{padding-top:12px}}
+</style>
+<main>
+<header><div><small>VRChat　/　面捕人工检查</small><h1 id="title"></h1><p id="subtitle" class="muted"></p></div><span id="progress"></span></header>
+<div id="issue"></div>
+<nav id="links" aria-label="检查项目"></nav>
+<div class="layout">
+<div class="panel">
+<section id="visual"><div id="stage" style="--pos:50%"><img id="after" alt="候选或测试样图"><img id="before" alt="当前模型"><span id="divider"></span></div>
+<div id="slider"><input id="range" aria-label="调整左右对比位置" type="range" min="0" max="100" value="50"><div id="labels" class="row"><span id="left"></span><span id="right"></span></div></div>
+<p class="muted" id="caption"></p></section>
+<section><h2>核对依据</h2><ul id="facts"></ul><details id="weightBlock" hidden><summary id="weightTitle"></summary><div class="muted" id="weights"></div></details></section>
+</div>
+<div class="panel">
+<section><div class="row"><small id="index"></small><button id="next">下一项 →</button></div>
+<h2 id="itemTitle"></h2><p id="prompt"></p><p id="evidence"></p>
+<div id="verdict" class="tabs" aria-label="本项意见"></div>
+<label for="notes">本项备注</label><textarea id="notes" placeholder="写下缺少的资源、预期版本或希望复查的部位"></textarea></section>
+<section><label for="decision">人工判断</label><select id="decision"></select>
+<label for="summary">下一步建议</label><textarea id="summary" placeholder="请填写判断依据、建议的下一步和需复查的内容。"></textarea>
+<p class="muted">离线记录，仅供人工沟通。不会自动提交、安装、改动工程或授权上传。关闭前请导出。</p></section>
+<section><div class="row"><button id="export" class="primary">导出意见 JSON</button><button id="import">导入意见</button><input type="file" id="file" accept=".json" hidden></div>
+<p id="notice" role="status"></p></section>
+</div></div><footer id="foot"></footer>
+</main>
+<script type="application/json" id="data">__REVIEW_DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id);
+const say=(id,text)=>{el(id).textContent=text};
+const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+const statuses=['未判断','符合预期','需调整','待实测'];
+let idx=0,answers=d.items.map(x=>({id:x.id,status:statuses[0],notes:''}));
+document.title=d.title+' · 人工检查';
+say('title',d.title);say('subtitle',d.stage);say('foot','检查单 '+d.reviewId.slice(0,12)+'　·　请将导出的文件交还给负责处理的人。导入仅接受同一份检查单。');
+say('left','左 · '+d.source);say('right','右 · '+d.candidate);
+el('issue').hidden=!d.risks.length;
+for(const s of d.risks)el('issue').append(node('p',s));
+for(const s of d.facts)el('facts').append(node('li',s));
+if(d.weights){
+ const w=d.weights;
+ el('weightBlock').hidden=false;say('weightTitle','原键符合容差 '+w.matched+' / '+w.original+'　新增 '+w.added+'　异常 '+w.issues.length);
+ el('weights').append(node('p','容差 '+w.tolerance+'，共有键最大差 '+w.max_shared_delta+'。此项只验证数值。'));
+ for(const i of w.issues)el('weights').append(node('p',i.renderer+' / '+i.shape+' · '+i.reason+'  '+(i.before??'缺')+' → '+(i.after??'缺')));
+ if(!w.ok){el('weightBlock').open=true;el('issue').hidden=false;el('issue').append(node('p','权重对比发现差异，请核实后再决定。'))}
+}
+el('decision').add(new Option('暂不决定，保持暂停',''));
+for(const c of d.choices)el('decision').add(new Option(c,c));
+d.items.forEach((a,i)=>{let t=node('button',a.title);t.onclick=()=>show(i);el('links').append(t)});
+statuses.forEach(status=>{const b=node('button',status);b.onclick=()=>{answers[idx].status=status;progress();say('notice','')};el('verdict').append(b)});
+function progress(){
+ const n=answers.filter(a=>a.status!==statuses[0]).length;
+ say('progress','已标注 '+n+' / '+answers.length);
+ [...el('links').children].forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===idx));b.textContent=d.items[i].title+(answers[i].status===statuses[0]?'':' · '+answers[i].status)});
+ [...el('verdict').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(statuses[i]===answers[idx].status)));
+}
+function move(){el('stage').style.setProperty('--pos',el('range').value+'%')}
+el('range').oninput=move;
+function show(i){
+ idx=i;const item=d.items[i];
+ say('index','检查项 '+(i+1)+' / '+d.items.length);say('itemTitle',item.title);say('prompt',item.prompt);say('evidence',item.evidence);
+ el('notes').value=answers[i].notes;el('next').disabled=d.items.length===1;say('next',idx===d.items.length-1?'回到首项':'下一项 →');
+ el('visual').hidden=!item.after;
+ for(const side of ['before','after']){let picture=el(side);picture.hidden=!item[side];if(item[side])picture.src=d.images[item[side]];else picture.removeAttribute('src')}
+ el('divider').hidden=el('slider').hidden=!item.before;
+ el('range').value=50;move();say('caption',item.before?'拖动滑杆比较两张图。先核实网格和权重，再判断外观。':'单张样图，仅作为本项的辅助证据。');
+ progress();
+}
+el('next').onclick=()=>show((idx+1)%d.items.length);
+el('notes').oninput=()=>{answers[idx].notes=el('notes').value;say('notice','')};
+el('summary').oninput=el('decision').onchange=()=>say('notice','');
+el('export').onclick=()=>{
+ const record={schema:'native-ft-review/1',reviewId:d.reviewId,title:d.title,stage:d.stage,source:d.source,candidate:d.candidate,decision:el('decision').value,summary:el('summary').value,items:answers.map((a,i)=>({...a,title:d.items[i].title}))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
+ const a=node('a','');a.href=url;a.download='FT-review-'+d.reviewId.slice(0,12)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ say('notice','已请求下载。未判断的项目会原样保留。');
+};
+el('import').onclick=()=>el('file').click();
+el('file').onchange=async()=>{
+ try{
+ const f=el('file').files[0];if(!f)return;
+ const x=JSON.parse(await f.text());
+ if(x.schema!=='native-ft-review/1'||x.reviewId!==d.reviewId||!Array.isArray(x.items)||x.items.length!==answers.length||!['',...d.choices].includes(x.decision)||typeof x.summary!=='string')throw Error();
+ const loaded=x.items.map((a,i)=>{if(a.id!==d.items[i].id||!statuses.includes(a.status)||typeof a.notes!=='string')throw Error();return {id:a.id,status:a.status,notes:a.notes}});
+ if((answers.some(a=>a.notes||a.status!==statuses[0])||el('decision').value||el('summary').value)&&!confirm('是否用文件中的意见替换页面上的当前填写内容？'))return;
+ answers=loaded;el('decision').value=x.decision;el('summary').value=x.summary;show(0);say('notice','意见已导入本页。工程未修改。');
+ }catch{say('notice','文件格式错误或不属于这份检查单，当前意见未改变。')}finally{el('file').value=''}
+};
+show(0);
+</script></html>
