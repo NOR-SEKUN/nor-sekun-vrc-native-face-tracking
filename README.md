@@ -1,18 +1,34 @@
 # VRChat 原生面捕迁移
 
-**Codex Skill · v2.1.1 · 中文**
+**Codex Skill · v2.1.1 · 中文 · 由 AI 生成**
 
 用 Codex 检查 Unity 中的 VRChat 角色，把现有面捕迁移到原生 Face Tracking，并尽量保留捏脸、手势、口型和自定义表情。遇到网格缺少形态键、插件可能漏装或有多个候选网格时，Codex 会先列出证据，请你判断下一步。
 
-[下载安装包](https://github.com/sekun221/vrc-native-face-tracking/archive/refs/heads/main.zip) · [查看 Skill](skills/vrc-native-face-tracking/SKILL.md) · [验收清单](skills/vrc-native-face-tracking/references/acceptance-checklist.md)
+[让 Codex 自动安装](#让-codex-自动安装) · [下载 ZIP](https://github.com/NOR-SEKUN/vrc-native-face-tracking/archive/refs/heads/main.zip) · [查看 Skill](skills/vrc-native-face-tracking/SKILL.md) · [验收清单](skills/vrc-native-face-tracking/references/acceptance-checklist.md)
 
 ## 第一次使用
 
 ### 1. 安装到 Codex
 
-如果已经装好 v2.1.1，可以直接跳到第 2 步。下面是 Windows 上的手动安装方法，无需安装 Git。
+#### 让 Codex 自动安装
 
-1. 登录有权限访问仓库的 GitHub 账号。点上方的**下载安装包**，或在仓库首页点 **Code → Download ZIP**，再把压缩包解压。
+**复制下面整段文字，发到 Codex 对话里即可。** 无需手动下载、解压或移动文件。
+
+```text
+请用 $skill-installer 通过 Git（--method git）把下面的 Skill 安装到我的 Codex。
+https://github.com/NOR-SEKUN/vrc-native-face-tracking/tree/main/skills/vrc-native-face-tracking
+若已安装同名 Skill，请核对版本并保留现有文件。完成后请检查 SKILL.md 和配套文件，告诉我安装结果和调用方式。
+```
+
+- **第一次登录**　当前仓库为私有。若 Git 提示登录，请在浏览器中使用有仓库访问权限的 GitHub 账号授权，无需把密码或令牌发给 Codex。
+- **安装完成**　在下一条消息里输入 `$vrc-native-face-tracking`，或直接使用第 2 步的只读检查指令。安装 Skill 这一步不会修改 Unity 工程或安装 Unity MCP。
+- **已装过**　如果本地已是 v2.1.1，可以直接跳到第 2 步。若版本不同，先查看 Codex 报告的差异，再决定是否备份并更新。
+
+#### 手动安装到 Windows
+
+如果无法使用自动安装，可以用浏览器下载 ZIP。手动安装无需 Git。
+
+1. 登录有权限访问仓库的 GitHub 账号。点上方的**下载 ZIP**，或在仓库首页点 **Code → Download ZIP**，再把压缩包解压。
 2. 打开解压后的目录，进入 `skills`，复制里面整个 `vrc-native-face-tracking` 文件夹。
 3. 在资源管理器地址栏输入 `%USERPROFILE%\.codex\skills` 并回车，粘贴刚才的文件夹。若设置了 `CODEX_HOME`，请放到它的 `skills` 子目录。更新旧版时先把旧目录移到技能目录外备份，再放入新版，避免残留旧文件。
 4. 核对文件的位置。默认路径应为 `%USERPROFILE%\.codex\skills\vrc-native-face-tracking\SKILL.md`。同一层还应有 `assets`、`references`、`scripts` 三个文件夹。
