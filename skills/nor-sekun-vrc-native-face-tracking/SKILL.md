@@ -1,9 +1,9 @@
 ---
-name: vrc-native-face-tracking
+name: nor-sekun-vrc-native-face-tracking
 description: "在 Unity 接入或迁移 VRChat Avatar 的原生 Face Tracking，排查 VRCFT/OSC、眼嘴冻结、网格缺键和 Gesture Manager 选错对象。支持面捕任务中的 Unity MCP 安装与连接、网格人工判断、换网格保留捏脸及分阶段验收。"
 ---
 
-# VRChat 原生面捕迁移 · v2.1.1
+# VRChat 原生面捕迁移 · v2.1.2
 
 先识别任务范围。只读体检、连接工程、修改副本和客户端测试是不同操作。沿用用户已明确的选择，不重复索取同一授权。仅对已指定的工程和角色实施更改。路径、端口、版本、控制器和映射均以目标工程的实际配置为准。
 

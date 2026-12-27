@@ -29,6 +29,6 @@ Thumbs.db
 *.jpeg
 *.json
 *.csv
-!skills/vrc-native-face-tracking/references/mapping-template.csv
+!skills/nor-sekun-vrc-native-face-tracking/references/mapping-template.csv
 *.html
-!skills/vrc-native-face-tracking/assets/review.html
+!skills/nor-sekun-vrc-native-face-tracking/assets/review.html
