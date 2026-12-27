@@ -2,9 +2,15 @@
 
 **NOR-SEKUN · Codex Skill · v2.1.2 · 中文 · 由 AI 生成**
 
-用 Codex 检查 Unity 中的 VRChat 角色，把现有面捕迁移到原生 Face Tracking，并尽量保留捏脸、手势、口型和自定义表情。遇到网格缺少形态键、插件可能漏装或有多个候选网格时，Codex 会先列出证据，请你判断下一步。
+用 Codex 在 Unity 中为 VRChat 角色接入原生面捕（Face Tracking），或从已有面捕方案迁移。你可以先做只读检查，确认目标后再在独立副本上迁移，保留原角色供对照。
 
-[让 Codex 自动安装](#让-codex-自动安装) · [下载 ZIP](https://github.com/NOR-SEKUN/nor-sekun-vrc-native-face-tracking/archive/refs/heads/main.zip) · [查看 Skill](skills/nor-sekun-vrc-native-face-tracking/SKILL.md) · [验收清单](skills/nor-sekun-vrc-native-face-tracking/references/acceptance-checklist.md)
+[让 Codex 自动安装](#让-codex-自动安装) · [下载 v2.1.2 安装包](https://github.com/NOR-SEKUN/nor-sekun-vrc-native-face-tracking/releases/download/v2.1.2/nor-sekun-vrc-native-face-tracking-v2.1.2.zip) · [发行说明](https://github.com/NOR-SEKUN/nor-sekun-vrc-native-face-tracking/releases/tag/v2.1.2) · [验收清单](skills/nor-sekun-vrc-native-face-tracking/references/acceptance-checklist.md)
+
+## 这个 Skill 能帮你检查什么
+
+- **面捕网格是否用对了**　从动画绑定反查脸部网格。遇到缺键或多个候选时，列出当前引用和差异，请你判断是否漏装、未生成或绑定有误。
+- **换网格后捏脸有没有变**　检查网格兼容性，经你确认后在副本上试换。按形态键名称恢复权重，重载后逐项比对。
+- **为什么眼睛或嘴不动**　核对输入、动画参数、控制器和 Gesture Manager 实际控制的角色，区分 Unity 模拟结果和仍需在 VRChat 中实测的部分。
 
 ## 第一次使用
 
@@ -15,12 +21,11 @@
 **复制下面整段文字，发到 Codex 对话里即可。** 无需手动下载、解压或移动文件。
 
 ```text
-请用 $skill-installer 通过 Git（--method git）把下面的 Skill 安装到我的 Codex。
+请用 $skill-installer 把下面的 Skill 安装到我的 Codex。
 https://github.com/NOR-SEKUN/nor-sekun-vrc-native-face-tracking/tree/main/skills/nor-sekun-vrc-native-face-tracking
 若已安装同名 Skill，请核对版本并保留现有文件。完成后请检查 SKILL.md 和配套文件，告诉我安装结果和调用方式。
 ```
 
-- **第一次登录**　当前仓库为私有。若 Git 提示登录，请在浏览器中使用有仓库访问权限的 GitHub 账号授权，无需把密码或令牌发给 Codex。
 - **安装完成**　在下一条消息里输入 `$nor-sekun-vrc-native-face-tracking`，或直接使用第 2 步的只读检查指令。安装 Skill 这一步不会修改 Unity 工程或安装 Unity MCP。
 - **从旧版升级**　从 v2.1.2 起，文件夹名和调用名都加了 `nor-sekun-` 前缀。新版可以单独安装。确认新版可用后，只将确定来自本仓库的旧版移出技能目录备份。若无法确认旧版来源，请保留原文件，直接用新调用名。
 
@@ -28,8 +33,8 @@ https://github.com/NOR-SEKUN/nor-sekun-vrc-native-face-tracking/tree/main/skills
 
 如果无法使用自动安装，可以用浏览器下载 ZIP。手动安装无需 Git。
 
-1. 登录有权限访问仓库的 GitHub 账号。点上方的**下载 ZIP**，或在仓库首页点 **Code → Download ZIP**，再把压缩包解压。
-2. 打开解压后的目录，进入 `skills`，复制里面整个 `nor-sekun-vrc-native-face-tracking` 文件夹。
+1. [下载 v2.1.2 安装包](https://github.com/NOR-SEKUN/nor-sekun-vrc-native-face-tracking/releases/download/v2.1.2/nor-sekun-vrc-native-face-tracking-v2.1.2.zip)并解压。无需登录 GitHub。
+2. 复制解压后直接包含 `SKILL.md` 的整个 `nor-sekun-vrc-native-face-tracking` 文件夹。如果下载的是 **Code → Download ZIP** 提供的完整仓库，请在 `skills` 下找到这个文件夹。
 3. 在资源管理器地址栏输入 `%USERPROFILE%\.codex\skills` 并回车，粘贴刚才的文件夹。若设置了 `CODEX_HOME`，请放到它的 `skills` 子目录。更新旧版时先把旧目录移到技能目录外备份，再放入新版，避免残留旧文件。
 4. 核对文件的位置。默认路径应为 `%USERPROFILE%\.codex\skills\nor-sekun-vrc-native-face-tracking\SKILL.md`。同一层还应有 `assets`、`references`、`scripts` 三个文件夹。
 5. 在 Codex 新开对话并输入 `$nor-sekun-vrc-native-face-tracking`。若找不到，先检查文件夹是否多套了一层，再重启 Codex。
@@ -88,6 +93,7 @@ Codex 会按眼部、嘴部等区域选择直接驱动形态键或转发参数�
 
 ## 详细说明
 
+- [查看 Skill 完整工作流程](skills/nor-sekun-vrc-native-face-tracking/SKILL.md)
 - [Unity MCP 连接、安装与恢复](skills/nor-sekun-vrc-native-face-tracking/references/connection.md)
 - [网格异常判断与捏脸保护](skills/nor-sekun-vrc-native-face-tracking/references/mesh-review.md)
 - [形态键扫描与迁移路线](skills/nor-sekun-vrc-native-face-tracking/references/discovery-and-mapping.md) · [参数映射表](skills/nor-sekun-vrc-native-face-tracking/references/mapping-template.csv)
